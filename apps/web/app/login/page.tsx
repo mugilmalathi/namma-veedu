@@ -54,7 +54,12 @@ export default function LoginPage() {
       if (!DEV_MODE) {
         const { error } = await supabase().auth.signInWithOtp({
           email: clean,
-          options: { shouldCreateUser: true },
+          options: {
+            shouldCreateUser: true,
+            // So the magic-link in the same email also lands on our auth
+            // callback (which routes into the app), not the site root.
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+          },
         });
         if (error) throw error;
       }
