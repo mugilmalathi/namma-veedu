@@ -4,24 +4,25 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Mascot } from '@/components/Mascot';
 import { PhoneShell, Steam } from '@/components/ui';
+import { HERO_BIRYANI, HERO_DOSA, HERO_IDLI } from '@/lib/hero-images';
 
 const HERO_DISHES = [
   {
     name: 'Idli',
     caption: 'Soft idli, sambar, coconut chutney',
-    img: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=900&q=80',
+    img: HERO_IDLI,
     bg: 'linear-gradient(135deg,#DCEBD2,#B9D6A8)',
   },
   {
     name: 'Dosa',
     caption: 'Crispy dosa, hot from the tawa',
-    img: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=900&q=80',
+    img: HERO_DOSA,
     bg: 'linear-gradient(135deg,#FBE3D3,#F2C894)',
   },
   {
     name: 'Chicken Biryani',
     caption: 'Sunday biryani, veetu style',
-    img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80',
+    img: HERO_BIRYANI,
     bg: 'linear-gradient(135deg,#F6D9A8,#E9B872)',
   },
 ];
@@ -55,6 +56,10 @@ export default function WelcomePage() {
           Plan meals, share grocery lists,<br />together at home.
         </p>
 
+        {HERO_DISHES.map((d) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={d.name} src={d.img} alt="" aria-hidden className="hidden" />
+        ))}
         <div className="nv-hero-float relative mt-8 overflow-hidden rounded-[28px] shadow-card"
           style={{ background: dish.bg }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
