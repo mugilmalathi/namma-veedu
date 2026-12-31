@@ -1,0 +1,221 @@
+// Namma Veedu — Phase 1 schema.
+// Auth identity lives in Supabase Auth; `User.id` is the Supabase auth user UUID.
+// Phase 2 (to-do / health) and Phase 3 (AI dish details) are intentionally NOT
+// modelled yet; add tables then (todo_items, health_logs, dish_ai_cache) without
+// touching Phase 1 relations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum MealSlot {
+  BREAKFAST
+  LUNCH
+  SNACK
+  DINNER
+}
+
+enum GroceryStatus {
+  PENDING // waiting for assignee reply
+  ACCEPTED // assignee said "Vaangittu varen", not bought yet
+  BOUGHT // assignee pressed "Vaangiten"
+  ALREADY_HOME // assignee said "Veetlaye irukku" (resolved)
+  REASSIGNED // assignee said "Late aagum, neeye vaangu" -> back to Admin
+}
+
+enum SuggestionStatus {
+  PENDING
+  ACCEPTED
+  LATER
+  DECLINED
+}
+
+enum NotificationType {
+  GROCERY_ASSIGNED
+  GROCERY_REPLY
+  GROCERY_BOUGHT
+  SUGGESTION_RECEIVED
+  SUGGESTION_DECIDED
+  MEAL_UPDATED
+  MEMBER_JOINED
+}
+
+model User {
+  id              String   @id @db.Uuid // Supabase auth user id
+  email           String?  @unique
+  phone           String?  @unique
+  name            String   @default("")
+  avatarKey       String? // built-in avatar choice, e.g. "woman-1"
+  profilePhotoUrl String? // Supabase Storage URL; per-account, never shared
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  memberships   HomeMember[]
+  createdHomes  Home[]         @relation("HomeCreator")
+  invites       Invite[]
+  customDishes  Dish[]         @relation("DishCreator")
+  groceryAdded  GroceryItem[]  @relation("GroceryAddedBy")
+  groceryAssign GroceryItem[]  @relation("GroceryAssignee")
+  suggestions   Suggestion[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Home {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  createdById String   @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy   User          @relation("HomeCreator", fields: [createdById], references: [id])
+  members     HomeMember[]
+  invites     Invite[]
+  meals       Meal[]
+  dishes      Dish[]
+  grocery     GroceryItem[]
+  suggestions Suggestion[]
+
+  @@map("homes")
+}
+
+model HomeMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  homeId    String   @db.Uuid
+  userId    String   @db.Uuid
+  role      Role     @default(MEMBER)
+  createdAt DateTime @default(now())
+
+  home Home @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([homeId, userId])
+  @@index([userId])
+  @@map("home_members")
+}
+
+model Invite {
+  id          String    @id @default(uuid()) @db.Uuid
+  homeId      String    @db.Uuid
+  code        String    @unique // e.g. VEEDU7 — first-time join only
+  createdById String    @db.Uuid
+  maxUses     Int       @default(20)
+  usedCount   Int       @default(0)
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  home      Home @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  createdBy User @relation(fields: [createdById], references: [id])
+
+  @@index([homeId])
+  @@map("invites")
+}
+
+model Dish {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  slug         String?  @unique // system dishes only
+  isSystem     Boolean  @default(false)
+  homeId       String?  @db.Uuid // null for system dishes
+  createdById  String?  @db.Uuid
+  photoUrl     String? // Supabase Storage URL (custom dish upload)
+  ingredients  Json     @default("[]")
+  nutrition    Json     @default("{}") // approximate, labelled as such in UI
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  home      Home?  @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  createdBy User?  @relation("DishCreator", fields: [createdById], references: [id])
+  meals     Meal[]
+
+  @@index([homeId])
+  @@map("dishes")
+}
+
+model Meal {
+  id        String   @id @default(uuid()) @db.Uuid
+  homeId    String   @db.Uuid
+  date      DateTime @db.Date
+  slot      MealSlot
+  dishId    String   @db.Uuid
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  home Home @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  dish Dish @relation(fields: [dishId], references: [id])
+
+  @@unique([homeId, date, slot])
+  @@index([homeId, date])
+  @@map("meals")
+}
+
+model GroceryItem {
+  id          String        @id @default(uuid()) @db.Uuid
+  homeId      String        @db.Uuid
+  name        String
+  quantity    String        @default("")
+  photoUrl    String?
+  addedById   String        @db.Uuid // always an Admin (enforced in API)
+  assigneeId  String        @db.Uuid // only this member sees/reacts (Admin sees all)
+  status      GroceryStatus @default(PENDING)
+  replyNote   String?
+  resolvedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  home     Home @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  addedBy  User @relation("GroceryAddedBy", fields: [addedById], references: [id])
+  assignee User @relation("GroceryAssignee", fields: [assigneeId], references: [id])
+
+  @@index([homeId, status])
+  @@index([assigneeId, status])
+  @@map("grocery_items")
+}
+
+model Suggestion {
+  id        String           @id @default(uuid()) @db.Uuid
+  homeId    String           @db.Uuid
+  authorId  String           @db.Uuid // Member only (enforced in API)
+  dishName  String
+  note      String?
+  forDate   DateTime?        @db.Date
+  status    SuggestionStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  home   Home @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id])
+
+  @@index([homeId, status])
+  @@map("suggestions")
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  homeId    String?          @db.Uuid
+  type      NotificationType
+  title     String
+  body      String           @default("")
+  data      Json             @default("{}") // e.g. { tab: "list", groceryItemId }
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}

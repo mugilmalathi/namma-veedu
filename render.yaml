@@ -1,0 +1,29 @@
+# Render Blueprint — Namma Veedu API on the FREE web service plan.
+# In Render: New > Blueprint > connect this repo. Render reads this file.
+# Free tier notes: the service sleeps after ~15 min idle, so the first
+# request after a quiet period can take ~30-60s to wake. SSL is automatic.
+services:
+  - type: web
+    name: namma-veedu-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci --include=dev && npx prisma generate --schema apps/api/prisma/schema.prisma && npm run build -w @namma-veedu/api
+    startCommand: cd apps/api && npx prisma migrate deploy && node dist/main.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        sync: false # Supabase pooled connection string (port 6543, ?pgbouncer=true)
+      - key: DIRECT_URL
+        sync: false # Supabase direct connection string (port 5432)
+      - key: SUPABASE_URL
+        sync: false # https://YOUR-PROJECT-REF.supabase.co
+      - key: SUPABASE_JWT_SECRET
+        sync: false # only if the Supabase project uses legacy HS256 keys; else leave empty
+      - key: CORS_ORIGIN
+        sync: false # https://YOUR-APP.vercel.app (update after Vercel deploy)
+      - key: AUTH_DEV_MODE
+        value: "false"

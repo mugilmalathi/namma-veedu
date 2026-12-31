@@ -1,0 +1,16 @@
+{
+  "name": "namma-veedu",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["apps/api", "apps/web"],
+  "scripts": {
+    "dev:api": "npm run start:dev -w @namma-veedu/api",
+    "dev:web": "npm run dev -w @namma-veedu/web",
+    "build": "npm run build -w @namma-veedu/api && npm run build -w @namma-veedu/web",
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "npm run prisma:migrate -w @namma-veedu/api",
+    "db:seed": "npm run prisma:seed -w @namma-veedu/api",
+    "db:studio": "npm run prisma:studio -w @namma-veedu/api"
+  },
+  "engines": { "node": ">=20" }
+}

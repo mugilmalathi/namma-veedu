@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html, body { background: #f3ead9; }
+body { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; color: #26221f; }
+* { -webkit-tap-highlight-color: transparent; }
+
+@keyframes nv-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes nv-wave { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-9px); } 60% { transform: translateY(3px); } }
+@keyframes nv-cascade { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes nv-pop { 0% { opacity: 0; transform: scale(.92); } 70% { transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes nv-bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+@keyframes nv-wave-arm { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-24deg); } }
+@keyframes nv-steam { 0% { opacity: 0; transform: translateY(4px) scaleY(.7); } 35% { opacity: .95; } 100% { opacity: 0; transform: translateY(-14px) scaleY(1.15); } }
+@keyframes nv-sparkle { 0%,100% { opacity: .25; transform: scale(.7) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+@keyframes nv-hero-float { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.02); } }
+@keyframes nv-hero-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+@keyframes nv-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes nv-sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes nv-toast-in { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@keyframes nv-leaf { 0% { opacity: 1; transform: translateY(-6px) rotate(0deg); } 100% { opacity: 0; transform: translateY(46px) rotate(160deg); } }
+@keyframes nv-check-draw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+@keyframes nv-nav-bounce { 0% { transform: translateY(0); } 40% { transform: translateY(-5px) scale(1.12); } 100% { transform: none; } }
+@keyframes nv-shine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
+@keyframes nv-swing { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+.nv-fade-up { animation: nv-fade-up .38s cubic-bezier(.22,1,.36,1) both; }
+.nv-wave-card { animation: nv-wave .55s cubic-bezier(.22,1,.36,1) both; }
+.nv-cascade { animation: nv-cascade .36s cubic-bezier(.22,1,.36,1) both; }
+.nv-pop { animation: nv-pop .34s cubic-bezier(.22,1,.36,1) both; }
+.nv-bob { animation: nv-bob 2.6s ease-in-out infinite; }
+.nv-swing { transform-origin: top center; animation: nv-swing 2.4s ease-in-out infinite; }
+.nv-sheet { animation: nv-sheet-up .3s cubic-bezier(.22,1,.36,1) both; }
+.nv-sheet-closing { animation: nv-sheet-down .24s ease-in both; }
+.nv-toast { animation: nv-toast-in .28s cubic-bezier(.22,1,.36,1) both; }
+.nv-nav-icon-active { animation: nv-nav-bounce .42s cubic-bezier(.22,1,.36,1); }
+.nv-hero-img { animation: nv-hero-in .9s ease both; }
+.nv-hero-float { animation: nv-hero-float 4.5s ease-in-out infinite; }
+.nv-check-path { stroke-dasharray: 60; animation: nv-check-draw .5s ease-out both; }
+
+.nv-steam span {
+  position: absolute; bottom: 0; width: 5px; height: 22px; border-radius: 999px;
+  background: linear-gradient(to top, rgba(255,255,255,0), rgba(255,255,255,.95), rgba(255,255,255,0));
+  filter: blur(1.5px); animation: nv-steam 1.9s ease-in-out infinite;
+}
+.nv-sparkle-dot { animation: nv-sparkle 1.8s ease-in-out infinite; }
+.nv-leaf-piece { animation: nv-leaf .95s ease-in both; }
+
+.btn-primary {
+  @apply relative overflow-hidden rounded-full bg-gradient-to-b from-[#4540D8] to-[#2B26A8] text-white font-extrabold shadow-glow transition-transform duration-150 active:scale-[.955];
+}
+.btn-primary .nv-shine {
+  position: absolute; top: 0; bottom: 0; width: 36%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+  animation: nv-shine 3.2s ease-in-out infinite;
+}
+.input {
+  @apply w-full rounded-full border border-[#E7DCC8] bg-white px-5 py-3.5 font-bold outline-none transition focus:border-indigo focus:ring-4 focus:ring-indigo/15;
+}
+.heading-underline { @apply mt-1.5 h-[5px] w-14 rounded-full bg-indigo; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

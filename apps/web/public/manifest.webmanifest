@@ -1,0 +1,12 @@
+{
+  "name": "Namma Veedu",
+  "short_name": "Namma Veedu",
+  "description": "Innaiku enna saapadu? Plan meals and share grocery lists, together at home.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF6EC",
+  "theme_color": "#3730C9",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
