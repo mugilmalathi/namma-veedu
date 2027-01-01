@@ -32,7 +32,9 @@ function OnboardingInner() {
         if (res.homes.length > 0) setStep('select');
         else if (params.get('code')) setStep('join');
       })
-      .catch(() => router.replace('/login'));
+      .catch((e) => {
+        toast.show(e instanceof Error ? e.message : 'Could not load your profile');
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

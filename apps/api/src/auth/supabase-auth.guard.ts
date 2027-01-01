@@ -49,7 +49,7 @@ export class SupabaseAuthGuard implements CanActivate {
         );
         payload = p as Record<string, unknown>;
       } else {
-        const url = process.env.SUPABASE_URL;
+        const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
         if (!url) throw new Error('SUPABASE_URL is not configured');
         this.jwks ??= createRemoteJWKSet(
           new URL(`${url}/auth/v1/.well-known/jwks.json`),
@@ -70,7 +70,8 @@ export class SupabaseAuthGuard implements CanActivate {
               : undefined,
       } satisfies AuthUser;
       return true;
-    } catch {
+    } catch (e) {
+      console.error('Auth token verification failed:', e instanceof Error ? e.message : e);
       throw new UnauthorizedException('Invalid or expired access token');
     }
   }
