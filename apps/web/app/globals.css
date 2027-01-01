@@ -27,7 +27,7 @@ body { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; color: #26221f;
 @keyframes nv-shine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
 @keyframes nv-swing { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes nv-bell { 0%,100% { transform: rotate(0deg); } 12% { transform: rotate(14deg); } 28% { transform: rotate(-11deg); } 44% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 76% { transform: rotate(0deg); } }
-@keyframes nv-confetti { 0% { opacity: 1; transform: translateY(-10px) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translateY(340px) rotate(560deg) scale(.8); } }
+@keyframes nv-confetti { 0% { opacity: 1; transform: translate3d(0, -24px, 0) rotate(0deg) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--nv-drift, 0px), 105vh, 0) rotate(720deg) scale(.85); } }
 @keyframes nv-quote-pop { 0% { opacity: 0; transform: scale(.7) translateY(16px); } 60% { opacity: 1; transform: scale(1.05) translateY(-3px); } 100% { opacity: 1; transform: scale(1); } }
 
 .nv-fade-up { animation: nv-fade-up .38s cubic-bezier(.22,1,.36,1) both; }
@@ -37,7 +37,7 @@ body { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; color: #26221f;
 .nv-bob { animation: nv-bob 2.6s ease-in-out infinite; }
 .nv-swing { transform-origin: top center; animation: nv-swing 2.4s ease-in-out infinite; }
 .nv-bell { transform-origin: 50% 12%; animation: nv-bell 2.8s ease-in-out infinite; }
-.nv-confetti-piece { animation: nv-confetti 1.6s cubic-bezier(.22,.61,.36,1) both; }
+.nv-confetti-piece { animation: nv-confetti 2.6s cubic-bezier(.22,.61,.36,1) both; will-change: transform, opacity; }
 .nv-quote-pop { animation: nv-quote-pop .45s cubic-bezier(.22,1,.36,1) both; }
 .nv-sheet { animation: nv-sheet-up .3s cubic-bezier(.22,1,.36,1) both; }
 .nv-sheet-closing { animation: nv-sheet-down .24s ease-in both; }
@@ -56,7 +56,7 @@ body { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; color: #26221f;
 .nv-leaf-piece { animation: nv-leaf .95s ease-in both; }
 
 .btn-primary {
-  @apply relative overflow-hidden rounded-full bg-gradient-to-b from-[#4540D8] to-[#2B26A8] text-white font-extrabold shadow-glow transition-transform duration-150 active:scale-[.955];
+  @apply relative overflow-hidden rounded-full bg-gradient-to-b from-[#3B348F] to-[#2A2470] text-white font-extrabold shadow-glow transition-transform duration-150 active:scale-[.955];
 }
 .btn-primary .nv-shine {
   position: absolute; top: 0; bottom: 0; width: 36%;
@@ -67,6 +67,9 @@ body { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; color: #26221f;
   @apply w-full rounded-full border border-[#E7DCC8] bg-white px-5 py-3.5 font-bold outline-none transition focus:border-indigo focus:ring-4 focus:ring-indigo/15;
 }
 .heading-underline { @apply mt-1.5 h-[5px] w-14 rounded-full bg-indigo; }
+.nv-loading-spinner {
+  @apply h-9 w-9 animate-spin rounded-full border-4 border-indigo-soft border-t-indigo;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

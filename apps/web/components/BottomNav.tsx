@@ -14,7 +14,7 @@ const TABS = [
 ] as const;
 
 function TabIcon({ icon, active }: { icon: string; active: boolean }) {
-  const stroke = active ? '#3730C9' : '#8A7F73';
+  const stroke = active ? '#3730A3' : '#8A7F73';
   if (icon === 'home') {
     return (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

@@ -1,5 +1,6 @@
 'use client';
 
+import { DISH_IMAGES } from '@/lib/dish-images';
 import { HERO_BIRYANI, HERO_DOSA, HERO_IDLI } from '@/lib/hero-images';
 import type { Dish, MealSlot } from '@/lib/types';
 import { Steam } from './ui';
@@ -19,10 +20,26 @@ const DISH_ART: Record<string, { bg: string; emojiLabel: string }> = {
 
 const HERO_BY_SLUG: Record<string, string> = {
   idli: HERO_IDLI, dosa: HERO_DOSA, 'chicken-biryani': HERO_BIRYANI,
+  ...DISH_IMAGES,
+};
+
+// Custom dishes named like a predefined dish reuse its photo.
+const NAME_TO_SLUG: Record<string, string> = {
+  'idli & sambar': 'idli', idli: 'idli', idly: 'idli', 'masala dosa': 'dosa', dosa: 'dosa',
+  'ven pongal': 'pongal', pongal: 'pongal', 'poori & potato masala': 'poori', poori: 'poori',
+  'rava upma': 'upma', upma: 'upma', 'sambar rice': 'sambar-rice',
+  'chicken biryani': 'chicken-biryani', 'chicken briyani': 'chicken-biryani',
+  'lemon rice': 'lemon-rice', 'tomato rice': 'tomato-rice', 'curd rice': 'curd-rice',
+  'chickpea sundal': 'sundal', sundal: 'sundal', 'medu vada': 'vada', vada: 'vada',
+  'banana bajji': 'bajji', bajji: 'bajji', 'masala corn': 'masala-corn',
+  'fruit salad': 'fruit-salad', 'chapathi & kurma': 'chapathi', chapathi: 'chapathi',
+  'idiyappam & coconut milk': 'idiyappam', idiyappam: 'idiyappam',
+  'adai & avial': 'adai', adai: 'adai', 'rasam rice': 'rasam-rice', 'egg dosa': 'egg-dosa',
 };
 
 export function DishArt({ dish, className = '' }: { dish: Dish; className?: string }) {
-  const hero = !dish.photoUrl && dish.slug ? HERO_BY_SLUG[dish.slug] : undefined;
+  const slug = dish.slug ?? dish.baseSlug ?? NAME_TO_SLUG[dish.name.trim().toLowerCase()];
+  const hero = !dish.photoUrl && slug ? HERO_BY_SLUG[slug] : undefined;
   if (hero) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={hero} alt={dish.name} className={`object-cover ${className}`} />;
@@ -31,7 +48,7 @@ export function DishArt({ dish, className = '' }: { dish: Dish; className?: stri
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={dish.photoUrl} alt={dish.name} className={`object-cover ${className}`} />;
   }
-  const art = dish.slug ? DISH_ART[dish.slug] : undefined;
+  const art = slug ? DISH_ART[slug] : undefined;
   return (
     <div className={`flex items-center justify-center ${className}`}
       style={{ background: art?.bg ?? 'linear-gradient(135deg,#FBE3D3,#F2C894)' }}

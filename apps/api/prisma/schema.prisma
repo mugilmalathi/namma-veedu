@@ -128,6 +128,7 @@ model Dish {
   id           String   @id @default(uuid()) @db.Uuid
   name         String
   slug         String?  @unique // system dishes only
+  baseSlug     String? // home override copy: slug of the system dish it replaces for this home
   isSystem     Boolean  @default(false)
   slot         MealSlot? // predefined quick-pick slot for system dishes
   homeId       String?  @db.Uuid // null for system dishes
@@ -143,6 +144,7 @@ model Dish {
   meals     Meal[]
 
   @@index([homeId])
+  @@index([homeId, baseSlug])
   @@map("dishes")
 }
 

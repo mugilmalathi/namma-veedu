@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DishSheet } from '@/components/DishSheet';
 import { DishArt, MealCard, SLOT_META } from '@/components/MealCard';
 import { PageHeader, Sheet, useToast } from '@/components/ui';
-import { get, post, put, uploadPhoto } from '@/lib/api';
+import { get, patch, post, put, uploadPhoto } from '@/lib/api';
 import { addDays, DAY_LABELS, isoDate, mondayOf } from '@/lib/dates';
 import { useHome } from '@/lib/home-context';
 import type { Dish, Meal, MealSlot } from '@/lib/types';
@@ -24,6 +24,9 @@ export default function MealsPage() {
   const [customPhoto, setCustomPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editDish, setEditDish] = useState<Dish | null>(null);
+  const [form, setForm] = useState({ name: '', ingredients: '', kcal: '', protein: '', carbs: '', fat: '', serving: '', photoUrl: '' as string | null, slot: '' as MealSlot | '' });
+  const editFileRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const selectedDate = useMemo(() => addDays(weekStart, dayIndex), [weekStart, dayIndex]);
@@ -87,6 +90,57 @@ export default function MealsPage() {
     try {
       const url = await uploadPhoto('dish-photos', file);
       setCustomPhoto(url);
+      toast.show('Photo added');
+    } catch (e) {
+      toast.show(e instanceof Error ? e.message : 'Upload failed');
+    } finally { setUploading(false); }
+  }
+
+  function openEdit(dish: Dish) {
+    setEditDish(dish);
+    setForm({
+      name: dish.name,
+      ingredients: (dish.ingredients ?? []).join(', '),
+      kcal: dish.nutrition?.kcal ? String(dish.nutrition.kcal) : '',
+      protein: dish.nutrition?.protein ? String(dish.nutrition.protein) : '',
+      carbs: dish.nutrition?.carbs ? String(dish.nutrition.carbs) : '',
+      fat: dish.nutrition?.fat ? String(dish.nutrition.fat) : '',
+      serving: dish.nutrition?.serving ?? '',
+      photoUrl: dish.photoUrl,
+      slot: dish.slot ?? '',
+    });
+  }
+
+  async function saveEdit() {
+    if (!home || !editDish || !form.name.trim()) { toast.show('Dish name sollunga'); return; }
+    setBusy(true);
+    try {
+      const num = (v: string) => (v.trim() ? Number(v) : undefined);
+      await patch(`/homes/${home.id}/dishes/${editDish.id}`, {
+        name: form.name.trim(),
+        photoUrl: form.photoUrl,
+        slot: form.slot || null,
+        ingredients: form.ingredients.split(',').map((x) => x.trim()).filter(Boolean),
+        nutrition: {
+          kcal: num(form.kcal), protein: num(form.protein),
+          carbs: num(form.carbs), fat: num(form.fat),
+          serving: form.serving.trim() || undefined,
+        },
+      });
+      toast.show(`${form.name.trim()} updated`);
+      setEditDish(null);
+      await load();
+    } catch (e) {
+      toast.show(e instanceof Error ? e.message : 'Could not update dish');
+    } finally { setBusy(false); }
+  }
+
+  async function onEditPhoto(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadPhoto('dish-photos', file);
+      setForm((f) => ({ ...f, photoUrl: url }));
       toast.show('Photo added');
     } catch (e) {
       toast.show(e instanceof Error ? e.message : 'Upload failed');
@@ -165,7 +219,117 @@ export default function MealsPage() {
         </button>
       )}
 
+      <section className="px-5 pt-6">
+        <h2 className="text-[19px] font-black">Dish list</h2>
+        <p className="text-sm font-bold text-muted">
+          {isAdmin ? 'All dishes — tap ✎ to edit any dish for your home' : 'Tap a dish to see ingredients & nutrition'}
+        </p>
+        {SLOTS.map((slot) => {
+          const rows = dishes.filter((x) => x.slot === slot);
+          if (!rows.length) return null;
+          return (
+            <div key={slot} className="mt-4">
+              <p className="mb-2 text-[12px] font-black uppercase tracking-wider text-muted">{SLOT_META[slot].label}</p>
+              <div className="space-y-2">
+                {rows.map((dish) => (
+                  <div key={dish.id} className="flex items-center gap-3 rounded-bento bg-white p-2.5 shadow-card">
+                    <button onClick={() => setViewDish(dish)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                      <DishArt dish={dish} className="h-14 w-14 shrink-0 rounded-2xl" />
+                      <span className="min-w-0">
+                        <span className="block truncate font-black">{dish.name}</span>
+                        <span className="block text-[12px] font-bold text-muted">
+                          {dish.nutrition?.kcal ? `~${dish.nutrition.kcal} kcal` : 'Tap for details'}
+                          {dish.baseSlug ? ' · edited for your home' : dish.isSystem ? ' · predefined' : ' · home dish'}
+                        </span>
+                      </span>
+                    </button>
+                    {isAdmin && (
+                      <button onClick={() => openEdit(dish)} aria-label={`Edit ${dish.name}`}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ivory text-[15px] shadow-sm transition active:scale-95">✎</button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        {dishes.some((x) => !x.slot) && (
+          <div className="mt-4">
+            <p className="mb-2 text-[12px] font-black uppercase tracking-wider text-muted">Home dishes</p>
+            <div className="space-y-2">
+              {dishes.filter((x) => !x.slot).map((dish) => (
+                <div key={dish.id} className="flex items-center gap-3 rounded-bento bg-white p-2.5 shadow-card">
+                  <button onClick={() => setViewDish(dish)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                    <DishArt dish={dish} className="h-14 w-14 shrink-0 rounded-2xl" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-black">{dish.name}</span>
+                      <span className="block text-[12px] font-bold text-muted">
+                        {dish.nutrition?.kcal ? `~${dish.nutrition.kcal} kcal` : 'Tap for details'} · home dish
+                      </span>
+                    </span>
+                  </button>
+                  {isAdmin && (
+                    <button onClick={() => openEdit(dish)} aria-label={`Edit ${dish.name}`}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ivory text-[15px] shadow-sm transition active:scale-95">✎</button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
       <DishSheet dish={viewDish} open={Boolean(viewDish)} onClose={() => setViewDish(null)} />
+
+      <Sheet open={Boolean(editDish)} onClose={() => setEditDish(null)} title="Edit dish">
+        {editDish && (
+          <div>
+            <div className="flex items-center gap-3">
+              <DishArt dish={{ ...editDish, photoUrl: form.photoUrl }} className="h-20 w-20 rounded-bento" />
+              <div>
+                <button onClick={() => editFileRef.current?.click()} disabled={uploading}
+                  className="rounded-full bg-white px-4 py-2.5 font-black shadow-card disabled:opacity-60">
+                  {uploading ? 'Uploading…' : 'Change photo'}
+                </button>
+                <p className="mt-1.5 text-[12px] font-bold text-muted">Changes apply to your home only</p>
+              </div>
+              <input ref={editFileRef} type="file" accept="image/*" className="hidden"
+                onChange={(e) => onEditPhoto(e.target.files?.[0])} />
+            </div>
+            <label className="mb-1.5 mt-5 block text-[12px] font-black uppercase tracking-wider text-muted">Dish name</label>
+            <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <label className="mb-1.5 mt-4 block text-[12px] font-black uppercase tracking-wider text-muted">Meal slot</label>
+            <div className="flex flex-wrap gap-2">
+              {SLOTS.map((slot) => (
+                <button key={slot} onClick={() => setForm({ ...form, slot })}
+                  className={`rounded-full px-4 py-2 font-extrabold shadow-sm transition active:scale-95 ${form.slot === slot ? 'bg-indigo text-white' : 'bg-ivory'}`}>
+                  {SLOT_META[slot].label}
+                </button>
+              ))}
+            </div>
+            <label className="mb-1.5 mt-4 block text-[12px] font-black uppercase tracking-wider text-muted">Ingredients (comma separated)</label>
+            <textarea className="input !rounded-3xl" rows={2} value={form.ingredients}
+              onChange={(e) => setForm({ ...form, ingredients: e.target.value })} />
+            <p className="mb-1.5 mt-4 text-[12px] font-black uppercase tracking-wider text-muted">Nutrition (approx)</p>
+            <div className="grid grid-cols-4 gap-2">
+              {([['kcal', 'kcal'], ['protein', 'Protein g'], ['carbs', 'Carbs g'], ['fat', 'Fat g']] as const).map(([key, label]) => (
+                <label key={key} className="block">
+                  <input className="input !px-3 text-center" inputMode="numeric" value={form[key]}
+                    onChange={(e) => setForm({ ...form, [key]: e.target.value.replace(/[^0-9.]/g, '') })} />
+                  <span className="mt-1 block text-center text-[11px] font-black uppercase text-muted">{label}</span>
+                </label>
+              ))}
+            </div>
+            <label className="mb-1.5 mt-3 block text-[12px] font-black uppercase tracking-wider text-muted">Serving</label>
+            <input className="input" value={form.serving} placeholder="e.g. 1 plate"
+              onChange={(e) => setForm({ ...form, serving: e.target.value })} />
+            <button onClick={saveEdit} disabled={busy}
+              className="btn-primary mt-6 flex h-[52px] w-full items-center justify-center disabled:opacity-60">
+              <span className="nv-shine" aria-hidden /> {busy ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+        )}
+      </Sheet>
 
       <Sheet open={Boolean(editSlot)} onClose={() => setEditSlot(null)}
         title={editSlot ? `${SLOT_META[editSlot].label} · ${DAY_LABELS[dayIndex]}` : ''}>

@@ -10,11 +10,32 @@ import type { MeResponse } from '@/lib/types';
 
 type Step = 'select' | 'choose' | 'create' | 'join' | 'invite' | 'done';
 
+function LoadingHome() {
+  return (
+    <PhoneShell>
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center" role="status" aria-live="polite">
+        <div className="nv-bob"><Mascot size={104} wave /></div>
+        <div className="nv-loading-spinner" aria-hidden />
+        <p className="animate-pulse text-lg font-black">Loading your home…</p>
+        <div className="flex gap-1.5" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-indigo/60"
+              style={{ animationDelay: `${i * 160}ms` }} />
+          ))}
+        </div>
+      </main>
+    </PhoneShell>
+  );
+}
+
 function OnboardingInner() {
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
   const [me, setMe] = useState<MeResponse | null>(null);
+  // Until /users/me resolves we don't know whether this user already has a
+  // home, so show only the loading screen — never flash choose/create/join.
+  const [loading, setLoading] = useState(true);
   const [step, setStep] = useState<Step>('choose');
   const [homeName, setHomeName] = useState('');
   const [yourName, setYourName] = useState('');
@@ -33,8 +54,10 @@ function OnboardingInner() {
         else if (params.get('code')) setStep('join');
       })
       .catch((e) => {
+        // Stay on onboarding (no bounce to login); fall through to 'choose'.
         toast.show(e instanceof Error ? e.message : 'Could not load your profile');
-      });
+      })
+      .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -79,6 +102,15 @@ function OnboardingInner() {
   function enterHome(homeId: string) {
     window.localStorage.setItem('nv-home-id', homeId);
     router.replace('/app/today');
+  }
+
+  if (loading) {
+    return (
+      <>
+        {toast.node}
+        <LoadingHome />
+      </>
+    );
   }
 
   const avatarPicker = (
@@ -276,7 +308,7 @@ function OnboardingInner() {
 
 export default function OnboardingPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<LoadingHome />}>
       <OnboardingInner />
     </Suspense>
   );

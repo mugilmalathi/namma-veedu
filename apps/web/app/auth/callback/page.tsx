@@ -69,9 +69,16 @@ export default function AuthCallbackPage() {
 
   return (
     <PhoneShell>
-      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6">
-        <Mascot size={96} wave />
-        <p className="text-lg font-black">Opening your home…</p>
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center" role="status" aria-live="polite">
+        <div className="nv-bob"><Mascot size={104} wave /></div>
+        <div className="nv-loading-spinner" aria-hidden />
+        <p className="animate-pulse text-lg font-black">Loading your home…</p>
+        <div className="flex gap-1.5" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-indigo/60"
+              style={{ animationDelay: `${i * 160}ms` }} />
+          ))}
+        </div>
       </main>
     </PhoneShell>
   );

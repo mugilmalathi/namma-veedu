@@ -32,6 +32,7 @@ export interface Dish {
   id: string;
   name: string;
   slug: string | null;
+  baseSlug?: string | null;
   isSystem: boolean;
   slot: MealSlot | null;
   photoUrl: string | null;
