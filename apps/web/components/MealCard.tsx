@@ -1,5 +1,6 @@
 'use client';
 
+import { HERO_BIRYANI, HERO_DOSA, HERO_IDLI } from '@/lib/hero-images';
 import type { Dish, MealSlot } from '@/lib/types';
 import { Steam } from './ui';
 
@@ -16,7 +17,16 @@ const DISH_ART: Record<string, { bg: string; emojiLabel: string }> = {
   'chicken-biryani': { bg: 'linear-gradient(135deg,#F3C98B,#DE9A4E)', emojiLabel: 'Biryani' },
 };
 
+const HERO_BY_SLUG: Record<string, string> = {
+  idli: HERO_IDLI, dosa: HERO_DOSA, 'chicken-biryani': HERO_BIRYANI,
+};
+
 export function DishArt({ dish, className = '' }: { dish: Dish; className?: string }) {
+  const hero = !dish.photoUrl && dish.slug ? HERO_BY_SLUG[dish.slug] : undefined;
+  if (hero) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={hero} alt={dish.name} className={`object-cover ${className}`} />;
+  }
   if (dish.photoUrl) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={dish.photoUrl} alt={dish.name} className={`object-cover ${className}`} />;

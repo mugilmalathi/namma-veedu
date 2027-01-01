@@ -9,6 +9,7 @@ const TABS = [
   { href: '/app/today', label: 'Today', icon: 'home' },
   { href: '/app/meals', label: 'Meals', icon: 'pot' },
   { href: '/app/list', label: 'List', icon: 'list' },
+  { href: '/app/tracker', label: 'Tracker', icon: 'gym' },
   { href: '/app/more', label: 'More', icon: 'dots' },
 ] as const;
 
@@ -47,6 +48,14 @@ function TabIcon({ icon, active }: { icon: string; active: boolean }) {
       </svg>
     );
   }
+  if (icon === 'gym') {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6.5 6.5 V17.5" /><path d="M17.5 6.5 V17.5" />
+        <path d="M3.5 9 V15" /><path d="M20.5 9 V15" /><path d="M6.5 12 H17.5" />
+      </svg>
+    );
+  }
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill={stroke}>
       <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
@@ -75,7 +84,7 @@ export function BottomNav() {
         <span
           className="absolute bottom-1.5 top-1.5 rounded-full bg-indigo-soft transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)]"
           style={{
-            width: 'calc((100% - 12px) / 4)',
+            width: 'calc((100% - 12px) / 5)',
             transform: `translateX(calc(${activeIndex} * 100%))`,
           }}
           aria-hidden
@@ -93,7 +102,7 @@ export function BottomNav() {
                   </span>
                 )}
               </span>
-              <span className={`text-[12px] font-extrabold ${active ? 'text-indigo' : 'text-muted'}`}>
+              <span className={`text-[11px] font-extrabold ${active ? 'text-indigo' : 'text-muted'}`}>
                 {tab.label}
               </span>
             </Link>

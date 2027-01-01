@@ -8,19 +8,29 @@ export class UsersService {
 
   /** Upserts the profile row for the authenticated Supabase user. */
   async ensureProfile(auth: AuthUser) {
-    return this.prisma.user.upsert({
-      where: { id: auth.id },
-      update: {
-        email: auth.email ?? undefined,
-        phone: auth.phone ?? undefined,
-      },
-      create: {
-        id: auth.id,
-        email: auth.email,
-        phone: auth.phone,
-        name: auth.name ?? '',
-      },
-    });
+    // Supabase JWTs carry empty strings (e.g. phone="" for email users).
+    // Storing "" collides with the unique indexes for the second such user,
+    // which previously made Join-as-Member fail with a 500. Normalise to null.
+    const email = auth.email?.trim() ? auth.email.trim() : null;
+    const phone = auth.phone?.trim() ? auth.phone.trim() : null;
+    try {
+      return await this.prisma.user.upsert({
+        where: { id: auth.id },
+        update: { email: email ?? undefined, phone: phone ?? undefined },
+        create: { id: auth.id, email, phone, name: auth.name ?? '' },
+      });
+    } catch (e: unknown) {
+      // Unique email/phone already held by another row: keep the profile
+      // usable instead of 500-ing; identity is the Supabase user id.
+      if ((e as { code?: string })?.code === 'P2002') {
+        return this.prisma.user.upsert({
+          where: { id: auth.id },
+          update: {},
+          create: { id: auth.id, name: auth.name ?? '' },
+        });
+      }
+      throw e;
+    }
   }
 
   async me(auth: AuthUser) {

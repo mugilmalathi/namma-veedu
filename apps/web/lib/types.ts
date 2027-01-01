@@ -33,6 +33,7 @@ export interface Dish {
   name: string;
   slug: string | null;
   isSystem: boolean;
+  slot: MealSlot | null;
   photoUrl: string | null;
   ingredients: string[];
   nutrition: { kcal?: number; protein?: number; carbs?: number; fat?: number; serving?: string };

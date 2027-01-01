@@ -77,16 +77,23 @@ export default function TodayPage() {
           </p>
           <div className="flex items-center gap-2.5">
             <Link href="/app/notifications" aria-label="Notifications"
-              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-lg shadow-card">
-              🔔
+              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-card transition active:scale-95">
+              <svg className="nv-bell" width="21" height="21" viewBox="0 0 24 24" aria-hidden>
+                <path d="M12 3a1.6 1.6 0 0 1 1.6 1.6c2.7.7 4.4 3 4.4 6.2 0 3 .8 4.4 1.7 5.4.3.4 0 1-.5 1H4.8c-.5 0-.8-.6-.5-1C5.2 15.2 6 13.8 6 10.8c0-3.2 1.7-5.5 4.4-6.2A1.6 1.6 0 0 1 12 3Z" fill="#F2C14E" stroke="#D99A26" strokeWidth="1.3" strokeLinejoin="round" />
+                <circle cx="12" cy="19.6" r="1.9" fill="#E07856" />
+                <circle cx="9.4" cy="8.2" r="1.3" fill="#FFF3D6" opacity=".9" />
+              </svg>
               {unread > 0 && (
                 <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E4572E] px-1 text-[11px] font-black text-white">
                   {unread}
                 </span>
               )}
             </Link>
-            <Avatar name={me.profile.name} avatarKey={me.profile.avatarKey}
-              photoUrl={me.profile.profilePhotoUrl} size={44} />
+            <Link href="/app/more" aria-label="Your profile"
+              className="rounded-full shadow-card transition active:scale-95">
+              <Avatar name={me.profile.name} avatarKey={me.profile.avatarKey}
+                photoUrl={me.profile.profilePhotoUrl} size={44} />
+            </Link>
           </div>
         </div>
       </div>

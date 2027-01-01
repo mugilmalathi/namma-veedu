@@ -91,7 +91,7 @@ export default function ListPage() {
     return 'Veetlaye irukku';
   }
 
-  function renderItem(item: GroceryItem, index: number) {
+  function renderItem(item: GroceryItem, index: number, actions = true) {
     const [icon, bg] = itemIcon(item.name);
     const isDone = ['BOUGHT', 'ALREADY_HOME'].includes(item.status);
     return (
@@ -128,7 +128,7 @@ export default function ListPage() {
           )}
         </div>
 
-        {item.status === 'PENDING' && item.isMine && (
+        {actions && item.status === 'PENDING' && item.isMine && (
           <div className="mt-3.5 flex gap-2 overflow-x-auto pb-0.5">
             <button disabled={busy} onClick={() => reply(item, 'VAANGITTU_VAREN', 'Vaangittu varen-nu sollita')}
               className="shrink-0 rounded-full bg-sage px-4 py-2.5 text-sm font-black transition active:scale-95">
@@ -145,7 +145,7 @@ export default function ListPage() {
           </div>
         )}
 
-        {(item.status === 'ACCEPTED' || item.status === 'REASSIGNED') && item.isMine && (
+        {actions && (item.status === 'ACCEPTED' || item.status === 'REASSIGNED') && item.isMine && (
           <button disabled={busy}
             onClick={() => act(
               () => post(`/homes/${home!.id}/grocery/${item.id}/bought`),
@@ -178,13 +178,44 @@ export default function ListPage() {
     <main>
       {toast.node}
       <PageHeader
-        title="Vangittu Vaa"
+        title="List"
         subtitle={`🧺 ${active.length} item${active.length === 1 ? '' : 's'} · ${isAdmin ? 'All assignments' : 'Assigned to you'}`}
       />
 
+      {/* Section 1: food list (add + see everything) */}
+      <section className="px-5 pt-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-black">🛒 Food list</h2>
+          {isAdmin && (
+            <button onClick={() => setAddOpen(true)}
+              className="btn-primary flex h-10 items-center px-5 text-sm">
+              <span className="nv-shine" aria-hidden /> + Add item
+            </button>
+          )}
+        </div>
+        <div className="space-y-3">
+          {active.map((item, i) => renderItem(item, i, false))}
+          {done.map((item, i) => renderItem(item, active.length + i, false))}
+        </div>
+      </section>
+
+      {/* Section 2: Vaangittu vaa (items assigned to me, reply here) */}
+      <section className="px-5 pt-7">
+        <h2 className="mb-1 text-lg font-black">🧺 Vaangittu vaa</h2>
+        <p className="mb-3 text-sm font-bold text-muted">
+          {isAdmin ? 'Items assigned to you to buy' : 'Admin assigned these to you — reply here'}
+        </p>
+        <div className="space-y-3">
+          {active.filter((i) => i.isMine).map((item, i) => renderItem(item, i, true))}
+          {active.filter((i) => i.isMine).length === 0 && (
+            <p className="rounded-2xl bg-sage/70 px-4 py-3.5 text-sm font-bold text-[#3E7C3A]">
+              ✓ Nothing to buy for you right now.
+            </p>
+          )}
+        </div>
+      </section>
+
       <section className="space-y-3 px-5 pt-5">
-        {active.map(renderItem)}
-        {done.map((item, i) => renderItem(item, active.length + i))}
 
         {items.length === 0 && (
           <div className="flex flex-col items-center px-4 pt-8 text-center">
@@ -209,12 +240,6 @@ export default function ListPage() {
           </p>
         )}
 
-        {isAdmin && (
-          <button onClick={() => setAddOpen(true)}
-            className="btn-primary flex h-[54px] w-full items-center justify-center text-[16px]">
-            <span className="nv-shine" aria-hidden /> + Add item
-          </button>
-        )}
       </section>
 
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add item">

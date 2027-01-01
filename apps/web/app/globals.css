@@ -26,6 +26,9 @@ body { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; color: #26221f;
 @keyframes nv-nav-bounce { 0% { transform: translateY(0); } 40% { transform: translateY(-5px) scale(1.12); } 100% { transform: none; } }
 @keyframes nv-shine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
 @keyframes nv-swing { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes nv-bell { 0%,100% { transform: rotate(0deg); } 12% { transform: rotate(14deg); } 28% { transform: rotate(-11deg); } 44% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 76% { transform: rotate(0deg); } }
+@keyframes nv-confetti { 0% { opacity: 1; transform: translateY(-10px) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translateY(340px) rotate(560deg) scale(.8); } }
+@keyframes nv-quote-pop { 0% { opacity: 0; transform: scale(.7) translateY(16px); } 60% { opacity: 1; transform: scale(1.05) translateY(-3px); } 100% { opacity: 1; transform: scale(1); } }
 
 .nv-fade-up { animation: nv-fade-up .38s cubic-bezier(.22,1,.36,1) both; }
 .nv-wave-card { animation: nv-wave .55s cubic-bezier(.22,1,.36,1) both; }
@@ -33,6 +36,9 @@ body { font-family: 'Nunito', ui-rounded, system-ui, sans-serif; color: #26221f;
 .nv-pop { animation: nv-pop .34s cubic-bezier(.22,1,.36,1) both; }
 .nv-bob { animation: nv-bob 2.6s ease-in-out infinite; }
 .nv-swing { transform-origin: top center; animation: nv-swing 2.4s ease-in-out infinite; }
+.nv-bell { transform-origin: 50% 12%; animation: nv-bell 2.8s ease-in-out infinite; }
+.nv-confetti-piece { animation: nv-confetti 1.6s cubic-bezier(.22,.61,.36,1) both; }
+.nv-quote-pop { animation: nv-quote-pop .45s cubic-bezier(.22,1,.36,1) both; }
 .nv-sheet { animation: nv-sheet-up .3s cubic-bezier(.22,1,.36,1) both; }
 .nv-sheet-closing { animation: nv-sheet-down .24s ease-in both; }
 .nv-toast { animation: nv-toast-in .28s cubic-bezier(.22,1,.36,1) both; }

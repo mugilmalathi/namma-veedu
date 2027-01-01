@@ -7,6 +7,7 @@ import { MealsModule } from './meals/meals.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SuggestionsModule } from './suggestions/suggestions.module';
+import { TrackerModule } from './tracker/tracker.module';
 import { UsersModule } from './users/users.module';
 
 @Controller('health')
@@ -28,6 +29,7 @@ class HealthController {
     MealsModule,
     GroceryModule,
     SuggestionsModule,
+    TrackerModule,
   ],
   controllers: [HealthController],
 })

@@ -88,7 +88,9 @@ export class HomesService {
     if (existing) {
       return { home: invite.home, role: existing.role, alreadyMember: true };
     }
-    const member = await this.prisma.$transaction(async (tx) => {
+    let member;
+    try {
+      member = await this.prisma.$transaction(async (tx) => {
       const m = await tx.homeMember.create({
         data: { homeId: invite.homeId, userId: auth.id, role: 'MEMBER' },
       });
@@ -96,9 +98,20 @@ export class HomesService {
         where: { id: invite.id },
         data: { usedCount: { increment: 1 } },
       });
-      return m;
-    });
+        return m;
+      });
+    } catch (e: unknown) {
+      // Race / double-tap: membership already created.
+      if ((e as { code?: string })?.code === 'P2002') {
+        const m = await this.prisma.homeMember.findUnique({
+          where: { homeId_userId: { homeId: invite.homeId, userId: auth.id } },
+        });
+        if (m) return { home: invite.home, role: m.role, alreadyMember: true };
+      }
+      throw e;
+    }
     const profile = await this.prisma.user.findUnique({ where: { id: auth.id } });
+    // Notification failure must never fail the join itself.
     await this.notifications.notifyHomeAdmins(
       invite.homeId,
       auth.id,
@@ -106,7 +119,7 @@ export class HomesService {
       `${profile?.name || 'A new member'} joined ${invite.home.name}`,
       '',
       { tab: 'more' },
-    );
+    ).catch(() => undefined);
     return { home: invite.home, role: member.role, alreadyMember: false };
   }
 

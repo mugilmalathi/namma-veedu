@@ -169,8 +169,25 @@ export default function MealsPage() {
 
       <Sheet open={Boolean(editSlot)} onClose={() => setEditSlot(null)}
         title={editSlot ? `${SLOT_META[editSlot].label} · ${DAY_LABELS[dayIndex]}` : ''}>
+        {editSlot && dishes.some((x) => x.slot === editSlot) && (
+          <>
+            <p className="mb-2 text-[12px] font-black uppercase tracking-wider text-muted">
+              Quick picks for {SLOT_META[editSlot].label}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {dishes.filter((x) => x.slot === editSlot).map((dish) => (
+                <button key={dish.id} disabled={busy} onClick={() => setMeal(dish)}
+                  className="flex items-center gap-2 rounded-full bg-sage py-1.5 pl-1.5 pr-4 font-extrabold shadow-sm transition active:scale-95 disabled:opacity-60">
+                  <DishArt dish={dish} className="h-9 w-9 rounded-full" />
+                  {dish.name}
+                </button>
+              ))}
+            </div>
+            <p className="mb-2 mt-5 text-[12px] font-black uppercase tracking-wider text-muted">All dishes</p>
+          </>
+        )}
         <div className="flex flex-wrap gap-2">
-          {dishes.map((dish) => (
+          {dishes.filter((x) => !editSlot || x.slot !== editSlot).map((dish) => (
             <button key={dish.id} disabled={busy} onClick={() => setMeal(dish)}
               className="flex items-center gap-2 rounded-full bg-ivory py-1.5 pl-1.5 pr-4 font-extrabold shadow-sm transition active:scale-95 disabled:opacity-60">
               <DishArt dish={dish} className="h-9 w-9 rounded-full" />
