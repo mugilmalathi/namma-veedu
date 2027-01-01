@@ -6,9 +6,12 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  const origins = (process.env.CORS_ORIGIN ?? 'http://localhost:3000')
-    .split(',')
-    .map((o) => o.trim());
+  const origins = [
+    ...(process.env.CORS_ORIGIN ?? 'http://localhost:3000').split(','),
+    'https://namma-veedu-hazel.vercel.app',
+  ]
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
   app.enableCors({ origin: origins, credentials: true });
   const port = Number(process.env.PORT ?? 4000);
   await app.listen(port);
