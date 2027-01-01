@@ -1,6 +1,8 @@
 import { DEV_MODE, isSupabaseConfigured, supabase } from './supabase';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000')
+  .trim()
+  .replace(/\/+$/, '');
 
 async function authHeaders(): Promise<Record<string, string>> {
   if (DEV_MODE) {
